@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Phishing Website Checker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+    }
+    input {
+      width: 300px;
+      padding: 8px;
+    }
+    button {
+      padding: 8px 12px;
+      margin-left: 5px;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .safe {
+      color: green;
+    }
+    .unsafe {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🔐 Phishing Website Checker</h2>
+
+  <input type="text" id="urlInput" placeholder="Enter website URL" />
+  <button onclick="checkUrl()">Check Safety</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function checkUrl() {
+      const url = document.getElementById("urlInput").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!url) {
+        resultDiv.innerHTML = "❌ Please enter a URL";
+        return;
+      }
+
+      resultDiv.innerHTML = "⏳ Checking...";
+
+      try {
+        const response = await fetch("http://localhost:3000/check-url", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        if (data.status === "SAFE") {
+          resultDiv.innerHTML = "✅ SAFE website";
+          resultDiv.className = "safe";
+        } else {
+          resultDiv.innerHTML = "⚠️ UNSAFE website";
+          resultDiv.className = "unsafe";
+        }
+      } catch (error) {
+        resultDiv.innerHTML = "❌ Error connecting to backend";
+      }
+    }
+  </script>
+
+</body>
+</html>
